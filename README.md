@@ -29,5 +29,14 @@ Leave `status` empty for new leads. The workflow writes `done` after processing.
 ## Tools
 n8n, Google Sheets, HubSpot, Gmail
 
+## Reliability (added Dec 8)
+
+- Before calling HubSpot, the row is marked `pending`.
+- If HubSpot fails, the row stays `pending` and I get a Gmail alert with the lead email and the error.
+- On the next run, `pending` rows are tried again. When HubSpot works, the row becomes `done`.
+- Rows marked `done` are skipped, so there are no duplicate contacts or emails.
+
+**Tested:** a bad email (`not-an-email`) gave a HubSpot error, an alert email arrived, and the row stayed `pending`. After I fixed the email, the retry worked and the row became `done`.
+
 ## Author
 Muskan, Lahore. n8n automation, available for small paid projects.
