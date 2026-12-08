@@ -1,0 +1,319 @@
+{
+  "name": "lead-to-hubspot",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1120,
+        96
+      ],
+      "id": "1da5afa3-432d-4d9c-b87a-839bb38b043f",
+      "name": "Manual Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_TAB_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -896,
+        96
+      ],
+      "id": "34f3009b-6fd7-42b1-ae5b-6116d6024e22",
+      "name": "Read Leads from Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fgenuKaieF7vWD4i",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "faea9f2a-8fe0-4f6f-9c94-aafbd05a0c3a",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -672,
+        96
+      ],
+      "id": "b0d52114-1dd6-4e15-a832-5cb7dbfb27a3",
+      "name": "Keep New Leads Only"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "email": "={{ $json.email }}",
+        "additionalFields": {
+          "companyName": "={{ $json.company }}",
+          "firstName": "={{ $json.name }}"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        96
+      ],
+      "id": "30911667-f313-458a-9dfc-025d2458c81d",
+      "name": "Create or Update HubSpot Contact",
+      "alwaysOutputData": false,
+      "retryOnFail": false,
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "tQbnmjkZkigfkmtw",
+          "name": "HubSpot practice account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "=Welcome, {{ $('Read Leads from Sheet').item.json.name }}",
+        "message": "Hi, thanks for your interest. This is a test message from my practice workflow.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "763e5d9a-a0e4-484a-9057-73a1bd46b769",
+      "name": "Send Welcome Email",
+      "webhookId": "1cc5d8e8-be96-4c23-8fbe-ecad0a9e4633",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AOGHBf87VdZePX0t",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_TAB_ID",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "37f76152-1004-41d6-bd41-1885f3256c56",
+      "name": "Mark Row as Done",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fgenuKaieF7vWD4i",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "Lead to HubSpot FAILED",
+        "emailType": "text",
+        "message": "=A lead failed to reach HubSpot.\n\nLead email: {{ $('Keep New Leads Only').item.json.email }}\nError: {{ $json.error }}\n\nThe row stays \"pending\" in the sheet. Check HubSpot and run the workflow again.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        192
+      ],
+      "id": "e361da4f-db14-4f01-802d-c482d1ed3170",
+      "name": "Failure alert",
+      "webhookId": "3cefe45f-2fa3-45f4-81d4-ccc480d313ca",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AOGHBf87VdZePX0t",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_TAB_ID",
+          "mode": "id"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -448,
+        96
+      ],
+      "id": "37484c6b-9ba4-4bfc-b072-61cd446402df",
+      "name": "Mark pending",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fgenuKaieF7vWD4i",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Leads from Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Leads from Sheet": {
+      "main": [
+        [
+          {
+            "node": "Keep New Leads Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep New Leads Only": {
+      "main": [
+        [
+          {
+            "node": "Mark pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create or Update HubSpot Contact": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Failure alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Welcome Email": {
+      "main": [
+        [
+          {
+            "node": "Mark Row as Done",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark pending": {
+      "main": [
+        [
+          {
+            "node": "Create or Update HubSpot Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e64019fc-8f6b-494f-b627-a133187fe2b5",
+  "meta": {
+    "instanceId": "28cc4feef8bc0d2919e2e596352571203d50f011bc096c20636402f3970e5622"
+  },
+  "nodeGroups": [],
+  "id": "0MWxSOCGmXZl8J6R",
+  "tags": []
+}
