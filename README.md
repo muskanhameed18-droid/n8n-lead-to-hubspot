@@ -37,6 +37,7 @@ n8n, Google Sheets, HubSpot, Gmail
 - Rows marked `done` are skipped, so there are no duplicate contacts or emails.
 
 **Tested:** a bad email (`not-an-email`) gave a HubSpot error, an alert email arrived, and the row stayed `pending`. After I fixed the email, the retry worked and the row became `done`.
+"Error Alert workflow: sends an email if any node crashes. Tested with a deliberate crash."
 
 ## Author
 Muskan, Lahore. n8n automation, available for small paid projects.
