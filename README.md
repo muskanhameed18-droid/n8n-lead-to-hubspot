@@ -39,5 +39,10 @@ n8n, Google Sheets, HubSpot, Gmail
 **Tested:** a bad email (`not-an-email`) gave a HubSpot error, an alert email arrived, and the row stayed `pending`. After I fixed the email, the retry worked and the row became `done`.
 "Error Alert workflow: sends an email if any node crashes. Tested with a deliberate crash."
 
+## Safety notes (practice project)
+- Run one execution at a time. Two runs at the same time are not prevented.
+- Never re-send an uncertain email without checking Gmail Sent first.
+- The Error Alert works only for automatic runs, not manual runs.
+
 ## Author
 Muskan, Lahore. n8n automation, available for small paid projects.
