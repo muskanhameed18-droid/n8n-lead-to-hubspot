@@ -44,5 +44,11 @@ n8n, Google Sheets, HubSpot, Gmail
 - Never re-send an uncertain email without checking Gmail Sent first.
 - The Error Alert works only for automatic runs, not manual runs.
 
+  ## Stuck Row Alert: limits
+- It runs once a day at 9am New York time (7pm Pakistan time).
+- A stuck row can wait about 24 hours before the alert.
+- If the computer or n8n is off, the alert does not run.
+- Nobody else checks when I am away.
+
 ## Author
 Muskan, Lahore. n8n automation, available for small paid projects.
