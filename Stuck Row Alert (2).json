@@ -1,0 +1,255 @@
+{
+  "name": "Stuck Row Alert",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        96
+      ],
+      "id": "da2f3e85-8966-4133-8f34-6cf734e3a7f3",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_SHEET_TAB_ID",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        96
+      ],
+      "id": "601d4d90-3f95-4c23-8f7b-70d89441ebcd",
+      "name": "Read Leads",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "fgenuKaieF7vWD4i",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b34f7c0f-0b2d-4be5-875c-bb35ec070f5d",
+              "leftValue": "={{ $json.email_status }}",
+              "rightValue": "sending",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "c2526d97-b8de-4e0a-bdf4-1feeee9fa963",
+              "leftValue": "={{ $json.sending_at }}",
+              "rightValue": "={{ $now.minus({ minutes: 10 }) }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "before"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "adb7e7bf-ec43-49db-8acc-1f1db5a054cb",
+      "name": "Keep Stuck Rows"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "=Stuck lead: {{ $json.email }}",
+        "emailType": "text",
+        "message": "=A welcome email may or may not have been sent. \nLead: {{ $json.name }} ({{ $json.email }})\nSheet: leads-test,\nrow {{ $json.row_number }}\nStuck since (New York time): {{ $json.sending_at }}\nWhat to do: 1. Search Gmail Sent for {{ $json.email }} around that time.\n2. If you find it: set email_status to sent and status to done. 3. If you do not find it: do NOT send it again. Write what you checked in review_note, and ask the owner.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "330b1571-2dc7-4ddc-aaf6-d286adc89f93",
+      "name": "Send Stuck Alert",
+      "webhookId": "3008a350-002a-4bac-aa55-8eaeaac69e1a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AOGHBf87VdZePX0t",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "24ac6022-86fb-4d44-afb1-f093de9eb91c",
+              "leftValue": "={{ $json.attempts }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "10674e1e-c9b3-43db-8b4f-6e56bf116703",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        192
+      ],
+      "id": "997db408-afde-4d1d-adbf-7d2d9deacedf",
+      "name": "Keep Max Attempts Rows"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "=Lead tried 3 times: {{ $json.email }}",
+        "emailType": "text",
+        "message": "=This lead failed 3 times and was put aside. \nLead: {{ $json.name }} ({{ $json.email }})\nSheet: leads-test, row {{ $json.row_number }} \nAttempts: {{ $json.attempts }} \nWhat to do:\n1. Look at the row. Check if the email looks wrong.\n2. Check HubSpot and Gmail Sent for this lead. \n3. Fix the row, set attempts back to 0, or set status to done. 4. Do NOT send a welcome email by hand without checking Gmail Sent first.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        192
+      ],
+      "id": "b2f85beb-f223-4bf7-b607-3844ca7ccca5",
+      "name": "Send Max Attempts Alert",
+      "webhookId": "2fc8193e-d9cd-4e80-96a0-46a810b7d11d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AOGHBf87VdZePX0t",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Leads": {
+      "main": [
+        [
+          {
+            "node": "Keep Stuck Rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Keep Max Attempts Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Stuck Rows": {
+      "main": [
+        [
+          {
+            "node": "Send Stuck Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Max Attempts Rows": {
+      "main": [
+        [
+          {
+            "node": "Send Max Attempts Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b7ebc7b6-4df4-42e2-803c-7e1fdebefab7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "28cc4feef8bc0d2919e2e596352571203d50f011bc096c20636402f3970e5622"
+  },
+  "nodeGroups": [],
+  "id": "A1LJJJFNzZ0WgUPG",
+  "tags": []
+}
