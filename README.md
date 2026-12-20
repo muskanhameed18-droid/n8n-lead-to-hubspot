@@ -50,5 +50,12 @@ n8n, Google Sheets, HubSpot, Gmail
 - If the computer or n8n is off, the alert does not run.
 - Nobody else checks when I am away.
 
+## Max attempts (practice project)
+- Each time a lead is tried, the `attempts` column goes up by 1.
+- A lead with 3 attempts is skipped by the main workflow.
+- The Stuck Row Alert workflow emails me about any row that has 3 or more attempts and is not done.
+- Tested with a fake bad email: 3 failures, then the 4th run skipped it.
+- Not tested yet: the new wording of the failure email.
+
 ## Author
 Muskan, Lahore. n8n automation, available for small paid projects.
